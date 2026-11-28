@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Task | TaskFlow</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            color: #24243e;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #6256d9;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4940ad;
+        }
+
+        a {
+            color: #6256d9;
+            text-decoration: none;
+            margin-left: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Edit Task</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Task Title</label>
+        <input
+            type="text"
+            name="task_title"
+            value="{{ card.title }}"
+            maxlength="200"
+            required
+        >
+
+        <label>Description</label>
+        <textarea
+            name="description"
+            rows="4"
+        >{{ card.description }}</textarea>
+
+        <label>Priority</label>
+        <select name="priority">
+            <option value="Low" {% if card.priority == "Low" %}selected{% endif %}>
+                Low
+            </option>
+
+            <option value="Medium" {% if card.priority == "Medium" %}selected{% endif %}>
+                Medium
+            </option>
+
+            <option value="High" {% if card.priority == "High" %}selected{% endif %}>
+                High
+            </option>
+        </select>
+
+        <button type="submit">Save Changes</button>
+
+        <a href="{% url 'board_detail' card.task_list.board.id %}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

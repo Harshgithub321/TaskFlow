@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Django database and files
+db.sqlite3
+staticfiles/
+media/
+
+# Secrets
+.env
+
+# IDE
+.vscode/
+
+# Old/temporary folders
+temp_project/
+boards/
+taskflow/

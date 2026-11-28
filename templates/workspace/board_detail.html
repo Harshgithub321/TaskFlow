@@ -1,0 +1,899 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ board.name }} | TaskFlow</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f6fa;
+            color: #20243a;
+        }
+
+        header {
+            background: #191b35;
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #9185ff;
+        }
+
+        .back-link {
+            color: #d7d5ff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        main {
+            padding: 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .board-heading {
+            margin-bottom: 25px;
+        }
+
+        .board-heading p {
+            color: #85889a;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .board-heading h1 {
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .role-badge {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #efedff;
+            color: #6256d9;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #ececf2;
+            margin-bottom: 25px;
+        }
+
+        .panel h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px 13px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e3eb;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            background: white;
+        }
+
+        button {
+            background: #6256d9;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        button:hover {
+            background: #4e43bd;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .member-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+        }
+
+        .member-form input,
+        .member-form select {
+            margin-bottom: 0;
+        }
+
+        .member-form button {
+            white-space: nowrap;
+        }
+
+        .members-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .member-item {
+            background: #f5f6fa;
+            padding: 12px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+        }
+
+        .member-item strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .member-role {
+            color: #6256d9;
+            font-weight: 700;
+        }
+
+        /* AI SUMMARY */
+
+        .ai-panel {
+            background: linear-gradient(135deg, #191b35, #393477);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .ai-panel h3 {
+            font-size: 19px;
+            margin-bottom: 9px;
+        }
+
+        .ai-panel > p {
+            color: #d5d3f5;
+            font-size: 13px;
+            margin-bottom: 17px;
+            line-height: 1.6;
+        }
+
+        .ai-button {
+            background: #9185ff;
+            color: white;
+        }
+
+        .ai-button:hover {
+            background: #7769ef;
+        }
+
+        .ai-result {
+            display: none;
+            margin-top: 22px;
+            background: white;
+            color: #20243a;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .ai-stat {
+            background: #f5f6fa;
+            padding: 15px;
+            border-radius: 9px;
+        }
+
+        .ai-stat strong {
+            display: block;
+            font-size: 23px;
+            color: #6256d9;
+            margin-bottom: 5px;
+        }
+
+        .ai-stat span {
+            font-size: 11px;
+            color: #85889a;
+        }
+
+        .ai-progress {
+            height: 9px;
+            background: #e9eaf2;
+            border-radius: 10px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .ai-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #6256d9;
+            transition: width 0.5s;
+        }
+
+        .ai-summary-text {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #555970;
+            margin-top: 10px;
+        }
+
+        .board-label {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .columns {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+
+        .column {
+            background: #e9eaf2;
+            border: 1px solid #e1e2eb;
+            padding: 17px;
+            border-radius: 13px;
+            width: 310px;
+            min-width: 310px;
+            min-height: 250px;
+            flex-shrink: 0;
+        }
+
+        .column.drag-over {
+            background: #e0ddff;
+            border: 2px dashed #6256d9;
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .column-header h3 {
+            font-size: 14px;
+        }
+
+        .list-count {
+            background: white;
+            color: #777b91;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .card {
+            background: white;
+            padding: 17px;
+            border-radius: 11px;
+            margin-bottom: 13px;
+            border: 1px solid #ececf2;
+            box-shadow: 0 3px 10px #20243a08;
+        }
+
+        .card[draggable="true"] {
+            cursor: grab;
+        }
+
+        .card.dragging {
+            opacity: 0.45;
+        }
+
+        .card h4 {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .card p {
+            color: #85889a;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 9px;
+        }
+
+        .priority {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .priority.low {
+            background: #e4f7ec;
+            color: #21834c;
+        }
+
+        .priority.medium {
+            background: #fff3d9;
+            color: #a66a00;
+        }
+
+        .priority.high {
+            background: #ffe5e5;
+            color: #d33b3b;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .edit-button {
+            background: #efedff;
+            color: #6256d9;
+            padding: 7px 11px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .delete-button {
+            background: #fff0f0;
+            color: #dc4444;
+            padding: 7px 11px;
+            font-size: 11px;
+        }
+
+        .delete-list {
+            background: transparent;
+            color: #dc4444;
+            padding: 5px 8px;
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .task-form {
+            margin-top: 17px;
+            padding-top: 16px;
+            border-top: 1px solid #d9dbe5;
+        }
+
+        .task-form h4 {
+            font-size: 13px;
+            margin-bottom: 13px;
+        }
+
+        .task-form textarea {
+            resize: vertical;
+        }
+
+        .task-form button {
+            width: 100%;
+        }
+
+        .empty {
+            color: #9295a6;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px 5px;
+        }
+
+        .empty-board {
+            background: white;
+            border: 1px dashed #d9d9e5;
+            border-radius: 13px;
+            padding: 40px;
+            text-align: center;
+            color: #85889a;
+            width: 100%;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 18px;
+            }
+
+            main {
+                padding: 23px 17px;
+            }
+
+            .board-heading h1 {
+                font-size: 23px;
+            }
+
+            .member-form {
+                grid-template-columns: 1fr;
+            }
+
+            .member-form button {
+                width: 100%;
+            }
+
+            .column {
+                width: 85vw;
+                min-width: 85vw;
+            }
+
+            .ai-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Task<span>Flow.</span></div>
+    <a href="/" class="back-link">← Back to Dashboard</a>
+</header>
+
+<main>
+
+    <section class="board-heading">
+        <p>WORKSPACE / MY PROJECTS / BOARD</p>
+        <h1>{{ board.name }}</h1>
+        <span class="role-badge">Your Role: {{ role }}</span>
+    </section>
+
+    <!-- AI BOARD SUMMARY -->
+
+    <section class="ai-panel">
+        <h3>✨ AI Board Summary</h3>
+
+        <p>
+            Get an instant overview of project progress,
+            completed tasks and high-priority work.
+        </p>
+
+        <button type="button"
+                class="ai-button"
+                id="aiSummaryBtn"
+                onclick="generateSummary()">
+            Generate AI Summary ✨
+        </button>
+
+        <div class="ai-result" id="aiResult">
+
+            <div class="ai-stats">
+
+                <div class="ai-stat">
+                    <strong id="totalTasks">0</strong>
+                    <span>Total Tasks</span>
+                </div>
+
+                <div class="ai-stat">
+                    <strong id="completedTasks">0</strong>
+                    <span>Completed</span>
+                </div>
+
+                <div class="ai-stat">
+                    <strong id="pendingTasks">0</strong>
+                    <span>Pending</span>
+                </div>
+
+                <div class="ai-stat">
+                    <strong id="highTasks">0</strong>
+                    <span>High Priority</span>
+                </div>
+
+            </div>
+
+            <h4>Project Progress</h4>
+
+            <div class="ai-progress">
+                <div class="ai-progress-fill" id="progressFill"></div>
+            </div>
+
+            <p id="progressText"
+               style="margin-top:8px;color:#6256d9;font-weight:700;">
+            </p>
+
+            <h4 style="margin-top:18px;">AI Insights</h4>
+
+            <div class="ai-summary-text" id="aiSummaryText"></div>
+
+        </div>
+    </section>
+
+    {% if can_manage_board %}
+
+    <section class="panel">
+        <h3>+ Add Member to Board</h3>
+
+        <form method="POST"
+              action="{% url 'add_member' board.id %}"
+              class="member-form">
+
+            {% csrf_token %}
+
+            <input type="text"
+                   name="username"
+                   placeholder="Enter existing user's username"
+                   required>
+
+            <select name="role">
+                <option value="Member">Member</option>
+                <option value="Viewer">Viewer</option>
+            </select>
+
+            <button type="submit">Add Member +</button>
+
+        </form>
+    </section>
+
+    <section class="panel">
+        <h3>Board Members</h3>
+
+        <div class="members-list">
+
+            {% for member in members %}
+
+            <div class="member-item">
+                <strong>{{ member.user.username }}</strong>
+                <span class="member-role">{{ member.role }}</span>
+            </div>
+
+            {% empty %}
+
+            <p class="empty">No members added yet.</p>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    {% endif %}
+
+    {% if can_manage_board %}
+
+    <section class="panel">
+        <h3>+ Create a New List</h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="text"
+                   name="list_name"
+                   placeholder="Enter list name..."
+                   maxlength="100"
+                   required>
+
+            <button type="submit">+ Add List</button>
+        </form>
+    </section>
+
+    {% endif %}
+
+    <h2 class="board-label">Your Task Board</h2>
+
+    <div class="columns">
+
+        {% for task_list in lists %}
+
+        <div class="column"
+             data-list-id="{{ task_list.id }}">
+
+            <div class="column-header">
+                <h3>{{ task_list.name }}</h3>
+
+                <span class="list-count">
+                    {{ task_list.cards.count }}
+                </span>
+            </div>
+
+            {% if can_manage_board %}
+
+            <form method="POST"
+                  action="{% url 'delete_list' task_list.id %}"
+                  onsubmit="return confirm('Delete this list and all its tasks?');">
+
+                {% csrf_token %}
+
+                <button type="submit" class="delete-list">
+                    Delete List ×
+                </button>
+
+            </form>
+
+            {% endif %}
+
+            {% for card in task_list.cards.all %}
+
+            <div class="card"
+                 {% if can_edit_tasks %}draggable="true"{% endif %}
+                 data-card-id="{{ card.id }}">
+
+                <h4>{{ card.title }}</h4>
+
+                {% if card.description %}
+                <p>{{ card.description }}</p>
+                {% endif %}
+
+                <span class="priority {{ card.priority|lower }}">
+                    {{ card.priority }} Priority
+                </span>
+
+                {% if can_edit_tasks %}
+
+                <div class="card-actions">
+
+                    <a href="{% url 'edit_card' card.id %}"
+                       class="edit-button">
+                        Edit
+                    </a>
+
+                    {% if can_manage_board %}
+
+                    <form method="POST"
+                          action="{% url 'delete_card' card.id %}"
+                          onsubmit="return confirm('Delete this task?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-button">
+                            Delete
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            {% empty %}
+
+            <p class="empty">No tasks yet.</p>
+
+            {% endfor %}
+
+            {% if can_edit_tasks %}
+
+            <div class="task-form">
+
+                <h4>+ Add New Task</h4>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="list_id"
+                           value="{{ task_list.id }}">
+
+                    <input type="text"
+                           name="task_title"
+                           placeholder="Task title"
+                           maxlength="200"
+                           required>
+
+                    <textarea name="description"
+                              placeholder="Task description..."
+                              rows="3"></textarea>
+
+                    <select name="priority">
+                        <option value="Low">Low Priority</option>
+                        <option value="Medium" selected>Medium Priority</option>
+                        <option value="High">High Priority</option>
+                    </select>
+
+                    <button type="submit">Add Task +</button>
+
+                </form>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-board">
+            <h3>No lists created yet</h3>
+            <p style="margin-top:8px;">
+                Create your first list to start managing tasks!
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+<script>
+
+// AI BOARD SUMMARY
+
+function generateSummary() {
+
+    const button = document.getElementById("aiSummaryBtn");
+    const result = document.getElementById("aiResult");
+
+    button.disabled = true;
+    button.innerText = "Analyzing Board...";
+
+    fetch("{% url 'ai_board_summary' board.id %}")
+
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to generate summary");
+            }
+
+            return response.json();
+        })
+
+        .then(data => {
+
+            document.getElementById("totalTasks").innerText =
+                data.total_tasks;
+
+            document.getElementById("completedTasks").innerText =
+                data.completed;
+
+            document.getElementById("pendingTasks").innerText =
+                data.pending;
+
+            document.getElementById("highTasks").innerText =
+                data.high_priority;
+
+            document.getElementById("progressFill").style.width =
+                data.progress + "%";
+
+            document.getElementById("progressText").innerText =
+                data.progress + "% Completed";
+
+            document.getElementById("aiSummaryText").innerText =
+                data.summary;
+
+            result.style.display = "block";
+
+        })
+
+        .catch(error => {
+            alert("AI Summary generate nahi ho paya. Please try again.");
+            console.error(error);
+        })
+
+        .finally(() => {
+            button.disabled = false;
+            button.innerText = "Generate AI Summary ✨";
+        });
+
+}
+
+
+// DRAG AND DROP
+
+const canEditTasks =
+    "{{ can_edit_tasks|yesno:'true,false' }}" === "true";
+
+if (canEditTasks) {
+
+    const cards = document.querySelectorAll('.card[draggable="true"]');
+    const columns = document.querySelectorAll('.column');
+
+    cards.forEach(card => {
+
+        card.addEventListener('dragstart', function(event) {
+
+            event.dataTransfer.setData(
+                'text/plain',
+                this.dataset.cardId
+            );
+
+            this.classList.add('dragging');
+
+        });
+
+        card.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+        });
+
+    });
+
+
+    columns.forEach(column => {
+
+        column.addEventListener('dragover', function(event) {
+            event.preventDefault();
+            this.classList.add('drag-over');
+        });
+
+        column.addEventListener('dragleave', function(event) {
+
+            if (!this.contains(event.relatedTarget)) {
+                this.classList.remove('drag-over');
+            }
+
+        });
+
+        column.addEventListener('drop', function(event) {
+
+            event.preventDefault();
+            this.classList.remove('drag-over');
+
+            const cardId = event.dataTransfer.getData('text/plain');
+
+            if (!cardId) return;
+
+            const formData = new FormData();
+
+            formData.append('list_id', this.dataset.listId);
+
+            const csrfInput = document.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            );
+
+            if (csrfInput) {
+                formData.append(
+                    'csrfmiddlewaretoken',
+                    csrfInput.value
+                );
+            }
+
+            fetch(`/move-card/${cardId}/`, {
+                method: 'POST',
+                body: formData
+            })
+
+            .then(response => {
+
+                if (response.ok) {
+                    window.location.reload();
+                } else {
+                    alert('Task move nahi hua. Please try again.');
+                }
+
+            })
+
+            .catch(error => {
+                alert('Something went wrong!');
+                console.error(error);
+            });
+
+        });
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
